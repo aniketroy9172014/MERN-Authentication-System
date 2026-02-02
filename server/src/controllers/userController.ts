@@ -1,9 +1,11 @@
-import userModel from '../models/userModel.js';
+import { Request, Response } from 'express';
+import userModel, { IUser } from '../models/userModel.js';
+import dotenv from 'dotenv';
+dotenv.config();
 
-export const getUserData= async(req, res)=> {
+export const getUserData= async(req: Request, res: Response)=> {
     try{
-
-        const{userId}= req.user; // From userAuth middleware
+        const userId= req.user?.userId; // From userAuth middleware
 
         const user= await userModel.findById(userId);
 
@@ -20,7 +22,7 @@ export const getUserData= async(req, res)=> {
             }
         });
 
-    }catch(error) {
+    }catch(error: any) {
         return res.json({success: false, message: error.message});
     }
 }

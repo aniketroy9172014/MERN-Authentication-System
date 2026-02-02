@@ -1,10 +1,13 @@
+import { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import userModel from '../models/userModel.js';
+import userModel, { IUser } from '../models/userModel.js';
 import transporter from '../config/nodemailer.js';
 import { EMAIL_VERIFY_TEMPLATE, PASSWORD_RESET_TEMPLATE } from '../config/emailTemplates.js';
+import dotenv from 'dotenv';
+dotenv.config();
 
-export const register= async (req, res)=>{
+export const register= async (req: Request, res: Response)=>{
     // store details from web page in veriabel 
     const {name, email, password}= req.body;
 
@@ -47,14 +50,14 @@ export const register= async (req, res)=>{
 
         return res.json({success: true});
 
-    } catch(error) {
+    } catch(error: any) {
         res.json({ success: false, message: error.message})
     }
 }
 
 
 //Send Login OTP to the User's Email
-export const sendLoginOtp= async(req, res)=> {
+export const sendLoginOtp= async(req: Request, res: Response)=> {
     // store details from web page in veriabel 
     const {email, password}= req.body;
 
@@ -97,7 +100,7 @@ export const sendLoginOtp= async(req, res)=> {
 
         return res.json({success: true});
 
-    } catch(error){
+    } catch(error: any){
         console.error("Login error:");
         return res.json({ success: false, message: error.message});
     }
@@ -105,7 +108,7 @@ export const sendLoginOtp= async(req, res)=> {
 
 
 //Login User with OTP
-export const login= async(req, res)=> {
+export const login= async(req: Request, res: Response)=> {
     // store details from web page in veriabel 
     const {email, otp}= req.body;
 
@@ -149,7 +152,7 @@ export const login= async(req, res)=> {
 
         return res.json({success: true});
 
-    } catch(error){
+    } catch(error: any){
         console.error("Login error:");
         return res.json({ success: false, message: error.message});
     }
@@ -157,7 +160,7 @@ export const login= async(req, res)=> {
 
 
 //Logout User
-export const logout= async(req, res)=>{
+export const logout= async(req: Request, res: Response)=>{
     try{
         res.clearCookie('token', {
             httpOnly: true,
@@ -167,16 +170,16 @@ export const logout= async(req, res)=>{
 
         return res.json({success: true, message: "logged out"});
 
-    } catch(error) {
+    } catch(error: any) {
         return res.json({ success: false, message: error.message});
     }
 }
 
 
 //send Verification OTP to the User's Email
-export const sendVerifyOtp = async(req, res)=> {
+export const sendVerifyOtp = async(req: Request, res: Response)=> {
     try {
-        const{userId}= req.user; // From userAuth middleware
+        const userId= req.user?.userId; // From userAuth middleware
 
         const user= await userModel.findById(userId);
 
@@ -204,15 +207,15 @@ export const sendVerifyOtp = async(req, res)=> {
         }
         await transporter.sendMail(mailOptions);
         res.json({success: true, message: `Verification OTP sent on email: ${user.email}`});
-    } catch (error) {
+    } catch (error: any) {
         res.json({ success: false, message: error.message });
     }
 }
 
 
 //Verify user with OTP
-export const verifyEmail= async(req, res)=> {
-    const { userId } = req.user; // from middleware
+export const verifyEmail= async(req: Request, res: Response)=> {
+    const userId = req.user?.userId; // from middleware
     const { otp } = req.body;    // OTP still comes from frontend
 
 
@@ -241,7 +244,7 @@ export const verifyEmail= async(req, res)=> {
         await user.save();
         return res.json({ success: true, message: 'Email Verified Successfully'});
 
-    } catch (error) {
+    } catch (error: any) {
         return res.json({ success: false, message: error.message});
     }
 
@@ -249,17 +252,17 @@ export const verifyEmail= async(req, res)=> {
 
 
 //Check if user is authenticated
-export const isAuthenticated= async (req, res)=> {
+export const isAuthenticated= async (req: Request, res: Response)=> {
     try{
         return res.json({ success: true});
-    } catch (error){
+    } catch (error: any){
         res.json({success: false, message: error.message});
     }
 }
 
 
 //Send Password reset otp
-export const sendResetOtp= async(req, res)=> {
+export const sendResetOtp= async(req: Request, res: Response)=> {
     const {email}= req.body;
 
     if(!email){
@@ -290,14 +293,14 @@ export const sendResetOtp= async(req, res)=> {
         await transporter.sendMail(mailOptions);
         res.json({success: true, message: `Password Reset OTP sent on email: ${user.email}`});
 
-    }catch(error) {
+    }catch(error: any) {
         return res.json({success: false, message: error.message});
     }
 }
 
 
 //Reset OTP Check
-export const resetOtpCheck= async(req, res)=> {
+export const resetOtpCheck= async(req: Request, res: Response)=> {
     const {email, otp}= req.body;
 
     if(!email || !otp) {
@@ -326,14 +329,14 @@ export const resetOtpCheck= async(req, res)=> {
 
         return res.json({success: true, message: "OTP Matched Reset Password"});
 
-    }catch(error) {
+    }catch(error: any) {
         return res.json({success: false, message: error.message});
     }
 }
 
 
 //Reset User Password
-export const resetPassword= async(req, res)=> {
+export const resetPassword= async(req: Request, res: Response)=> {
     const {email, newPassword, confirmPassword}= req.body;
 
     if(!email || !newPassword || !confirmPassword) {
@@ -358,7 +361,7 @@ export const resetPassword= async(req, res)=> {
 
         return res.json({success: true, message: "Password Reset Successfully"});
 
-    }catch(error) {
+    }catch(error: any) {
         return res.json({success: false, message: error.message});
     }
 }

@@ -3,13 +3,13 @@ import { Routes, Route } from 'react-router-dom';
 import Home from './pages/home';
 import Resertpassword from './pages/resertpassword';
 import { ToastContainer } from 'react-toastify';
-import Emailvarify from './pages/emailvarify';
+import Emailvarify from './pages/Emailvarify';
 import Customer from './pages/Customer';
 import Login from './pages/Login';
 
 
 
-const App = () => {
+const App: React.FC = () => {
   return (
     <div>
       <ToastContainer/>
